@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Items{% endblock %}
+{% block content %}
+<h3 class="mb-3">Items {% if is_admin %}<small class="text-muted fs-6">(all outlets)</small>{% endif %}</h3>
+
+<form method="get" class="row g-2 mb-3">
+    <div class="col-auto">
+        <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Search by name...">
+    </div>
+    <div class="col-auto">
+        <select name="status" class="form-select">
+            <option value="">All statuses</option>
+            {% for value, label in status_choices %}
+                <option value="{{ value }}" {% if value == selected_status %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    {% if is_admin %}
+    <div class="col-auto">
+        <select name="outlet" class="form-select">
+            <option value="">All outlets</option>
+            {% for outlet in outlets %}
+                <option value="{{ outlet.id }}" {% if selected_outlet == outlet.id|stringformat:"s" %}selected{% endif %}>{{ outlet.name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    {% endif %}
+    <div class="col-auto">
+        <button class="btn btn-outline-secondary" type="submit">Filter</button>
+    </div>
+</form>
+
+<div class="table-responsive">
+<table class="table table-hover bg-white align-middle">
+    <thead>
+        <tr>
+            <th>Name</th>
+            {% if is_admin %}<th>Outlet</th>{% endif %}
+            <th>Category</th>
+            <th>Status</th>
+            <th>Location</th>
+            <th>Technician</th>
+            <th>Next Maintenance Due</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for item in items %}
+        <tr onclick="window.location='{% url 'item-detail' item.pk %}'" style="cursor:pointer;">
+            <td>{{ item.name }}</td>
+            {% if is_admin %}<td>{{ item.outlet }}</td>{% endif %}
+            <td>{{ item.category|default:"—" }}</td>
+            <td><span class="badge badge-{{ item.status }}">{{ item.get_status_display }}</span></td>
+            <td>{{ item.location|default:"—" }}</td>
+            <td>{{ item.assigned_technician|default:"—" }}</td>
+            <td>{{ item.next_maintenance_due|default:"—" }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" class="text-center text-muted py-4">No items yet. Click "+ Add Item" to get started.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+</div>
+{% endblock %}

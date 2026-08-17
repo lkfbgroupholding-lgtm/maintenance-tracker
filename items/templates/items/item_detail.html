@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}{{ item.name }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-start mb-3">
+    <div>
+        <h3 class="mb-0">{{ item.name }} <span class="badge badge-{{ item.status }}">{{ item.get_status_display }}</span></h3>
+        <div class="text-muted">{{ item.outlet }} {% if item.location %}· {{ item.location }}{% endif %}</div>
+    </div>
+    <a href="{% url 'item-edit' item.pk %}" class="btn btn-outline-secondary btn-sm">Edit Item</a>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-4"><strong>Category:</strong> {{ item.category|default:"—" }}</div>
+            <div class="col-md-4"><strong>Assigned technician:</strong> {{ item.assigned_technician|default:"—" }}</div>
+            <div class="col-md-4"><strong>Warranty expiry:</strong> {{ item.warranty_expiry|default:"—" }}</div>
+        </div>
+        {% if item.notes %}
+        <div class="mt-2"><strong>Notes:</strong> {{ item.notes|linebreaksbr }}</div>
+        {% endif %}
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <h5 class="mb-0">Purchase Log</h5>
+            <a href="{% url 'purchase-log-create' item.pk %}" class="btn btn-sm btn-primary">+ Add</a>
+        </div>
+        {% for log in purchase_logs %}
+        <div class="card mb-2">
+            <div class="card-body py-2">
+                <div><strong>{{ log.purchase_date }}</strong> — {{ log.vendor|default:"Unknown vendor" }}</div>
+                {% if log.price %}<div>Price: RM {{ log.price }}</div>{% endif %}
+                {% if log.invoice_photo %}<div><a href="{{ log.invoice_photo.url }}" target="_blank">View receipt</a></div>{% endif %}
+                {% if log.notes %}<div class="text-muted small">{{ log.notes }}</div>{% endif %}
+            </div>
+        </div>
+        {% empty %}
+        <p class="text-muted">No purchase records yet.</p>
+        {% endfor %}
+    </div>
+
+    <div class="col-md-6">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <h5 class="mb-0">Maintenance Log</h5>
+            <a href="{% url 'maintenance-log-create' item.pk %}" class="btn btn-sm btn-primary">+ Add</a>
+        </div>
+        {% for log in maintenance_logs %}
+        <div class="card mb-2">
+            <div class="card-body py-2">
+                <div><strong>{{ log.date }}</strong> {% if log.technician %}— {{ log.technician }}{% endif %}</div>
+                <div>{{ log.action_taken }}</div>
+                {% if log.next_due_date %}<div class="text-warning">Next due: {{ log.next_due_date }}</div>{% endif %}
+                {% if log.photo %}<div><a href="{{ log.photo.url }}" target="_blank">View photo</a></div>{% endif %}
+            </div>
+        </div>
+        {% empty %}
+        <p class="text-muted">No maintenance records yet.</p>
+        {% endfor %}
+    </div>
+</div>
+
+<a href="{% url 'item-list' %}" class="btn btn-link mt-3">← Back to items</a>
+{% endblock %}
